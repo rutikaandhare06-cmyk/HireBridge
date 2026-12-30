@@ -1,0 +1,47 @@
+{% extends "index.html" %}
+{% block body %}
+<h3>Welcome, {{ g.user.name }}</h3>
+<div class="row g-3 mb-3">
+  <div class="col-md-5"><div class="panel"><h6>Application status</h6><canvas id="c1"></canvas></div></div>
+  <div class="col-md-7"><div class="panel"><h6>Applications per job</h6><canvas id="c2"></canvas></div></div>
+</div>
+{% if g.user.role=='employer' %}
+<div class="panel mb-3"><h5>My jobs</h5>
+  {% for j in jobs %}<div>{{ j.title }} ({{ j.status }}) <a href="/add?id={{ j.id }}">Edit</a></div>{% endfor %}
+</div>
+{% endif %}
+<div class="panel"><h5>Applications</h5>
+{% for a in apps %}
+  <div class="border-top py-3">
+    <b>{{ a.title }}</b>:
+    {{ a.candidate ~ ', ' ~ a.email ~ ', ' ~ a.skills if g.user.role=='employer' else a.company }}
+    <span class="badge bg-dark">{{ a.status }}</span>
+    {% if a.status=='Selected' %}<a class="btn btn-sm btn-main" href="/letter/{{ a.id }}">Download letter</a>{% endif %}
+    {% if g.user.role=='employer' and a.status=='Applied' %}
+    <form method="post" action="/decide/{{ a.id }}" class="row g-2 mt-1">
+      {{ csrf() }}
+      <div class="col-md-3"><input type="date" name="idate" min="{{ today }}" class="form-control"></div>
+      <div class="col-md-2"><input type="time" name="itime" class="form-control"></div>
+      <div class="col-md-4"><input name="venue" class="form-control" placeholder="Venue or meeting link"></div>
+      <div class="col-md-3">
+        <button name="action" value="select" class="btn btn-success">Select</button>
+        <button name="action" value="reject" class="btn btn-outline-danger">Reject</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+{% else %}<p>No applications yet.</p>
+{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const draw = (id, type, data) => new Chart(document.getElementById(id), {type, data: {
+  labels: Object.keys(data),
+  datasets: [{label: 'Applications', data: Object.values(data), backgroundColor: ['#e8a33d','#2f7f86','#12343b','#9cc5c8']}]
+}});
+draw('c1', 'doughnut', {{ status|tojson }});
+draw('c2', 'bar', {{ per_job|tojson }});
+</script>
+{% endblock %}

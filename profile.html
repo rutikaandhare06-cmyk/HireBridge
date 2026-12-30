@@ -1,0 +1,15 @@
+{% extends "index.html" %}
+{% block body %}
+<form method="post" class="panel mx-auto" style="max-width:640px">
+  {{ csrf() }}
+  <h3>My profile</h3>
+  <p>{{ g.user.email }} ({{ 'Employer' if g.user.role=='employer' else 'Job seeker' }})</p>
+  <input class="form-control my-2" name="name" value="{{ g.user.name }}" required>
+  <input class="form-control my-2" name="headline" value="{{ g.user.headline }}" placeholder="Headline or industry">
+  {% if g.user.role=='seeker' %}
+  <input class="form-control my-2" name="skills" value="{{ g.user.skills }}" placeholder="Skills">
+  {% endif %}
+  <textarea class="form-control my-2" name="about" rows="4" placeholder="Education, experience or company details">{{ g.user.about }}</textarea>
+  <button class="btn btn-main">Save profile</button>
+</form>
+{% endblock %}

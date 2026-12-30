@@ -1,0 +1,15 @@
+{% extends "index.html" %}
+{% block body %}
+<form method="post" class="panel mx-auto" style="max-width:640px">
+  {{ csrf() }}
+  <h3>{{ 'Edit job' if job else 'Post a job' }}</h3>
+  {% for k, label in [('title','Job title'),('location','Location'),('salary','Salary'),('skills','Skills required')] %}
+  <input class="form-control my-2" name="{{ k }}" placeholder="{{ label }}" value="{{ job[k] if job }}" required>
+  {% endfor %}
+  <textarea class="form-control my-2" name="description" placeholder="Description" required>{{ job.description if job }}</textarea>
+  <select class="form-select my-2" name="status">
+    {% for s in ['Open','Closed'] %}<option {{ 'selected' if job and job.status==s }}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-main">Save job</button>
+</form>
+{% endblock %}

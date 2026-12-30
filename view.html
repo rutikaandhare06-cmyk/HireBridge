@@ -1,0 +1,22 @@
+{% extends "index.html" %}
+{% block body %}
+<form class="input-group mb-4">
+  <input class="form-control" name="q" value="{{ request.args.get('q','') }}" placeholder="Search by title, skill, location or company">
+  <button class="btn btn-main">Search</button>
+</form>
+<div class="row g-3">
+{% for j in jobs %}
+  <div class="col-md-6"><div class="panel h-100">
+    <span class="badge float-end {{ 'bg-success' if j.status=='Open' else 'bg-secondary' }}">{{ j.status }}</span>
+    <h5>{{ j.title }}</h5>
+    <p>{{ j.company }}, {{ j.location }}<br>{{ j.salary }}<br>Skills: {{ j.skills }}</p>
+    <p>{{ j.description }}</p>
+    {% if j.id in applied %}<b>Applied</b>
+    {% elif j.status=='Open' and g.user and g.user.role=='seeker' %}
+      <form method="post" action="/apply/{{ j.id }}">{{ csrf() }}<button class="btn btn-main">Apply</button></form>
+    {% elif not g.user %}<a href="/login">Log in to apply</a>{% endif %}
+  </div></div>
+{% else %}<p>No jobs match. Try another keyword.</p>
+{% endfor %}
+</div>
+{% endblock %}

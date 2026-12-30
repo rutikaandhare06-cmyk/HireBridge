@@ -1,0 +1,10 @@
+{% extends "index.html" %}
+{% block body %}
+<form method="post" class="panel mx-auto" style="max-width:400px">
+  {{ csrf() }}
+  <h3>Log in</h3>
+  <input class="form-control my-2" name="email" type="email" placeholder="Email" required>
+  <input class="form-control my-2" name="password" type="password" placeholder="Password" required>
+  <button class="btn btn-main w-100">Log in</button>
+</form>
+{% endblock %}
